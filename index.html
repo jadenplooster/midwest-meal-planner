@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midwest Table — Weekly Meal Planner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌽</span>
+        <div>
+          <h1>Midwest Table</h1>
+          <p class="subtitle">Easy weekly meal plans &amp; grocery lists from the heartland</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="apiKeyStatusBtn" class="btn btn-secondary" type="button">
+          🔑 API Key: <span id="apiKeyStatusText">Not Set</span>
+        </button>
+        <button id="generatePlanBtn" class="btn btn-primary" type="button">
+          ✨ Generate Week's Plan
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-nav" aria-label="Main sections">
+    <button class="tab-btn active" data-tab="meal-plan" type="button">📅 Weekly Meal Plan</button>
+    <button class="tab-btn" data-tab="grocery-list" type="button">🛒 Grocery List <span id="groceryCountBadge" class="badge">0</span></button>
+    <button class="tab-btn" data-tab="preferences" type="button">⚙️ Preferences &amp; Dislikes</button>
+  </nav>
+
+  <main class="container">
+    <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Weekly Meal Plan Tab -->
+    <section id="tab-meal-plan" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>This Week's Dinners</h2>
+          <p class="muted">Simple, comforting Midwest-inspired recipes tailored to your preferences.</p>
+        </div>
+        <button id="clearPlanBtn" class="btn btn-ghost" type="button">Clear Plan</button>
+      </div>
+
+      <div id="mealPlanEmpty" class="empty-state">
+        <div class="empty-icon">🥘</div>
+        <h3>No meal plan generated yet</h3>
+        <p>Add your free Gemini API key in <strong>Preferences</strong>, then click <strong>Generate Week's Plan</strong> to get started.</p>
+        <button id="emptyGenerateBtn" class="btn btn-primary" type="button">✨ Generate Week's Plan</button>
+      </div>
+
+      <div id="mealPlanGrid" class="meal-grid hidden"></div>
+    </section>
+
+    <!-- Grocery List Tab -->
+    <section id="tab-grocery-list" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Weekly Grocery List</h2>
+          <p class="muted">Automatically combined from your current meal plan.</p>
+        </div>
+        <div class="panel-actions">
+          <button id="copyGroceryBtn" class="btn btn-secondary" type="button">📋 Copy List</button>
+          <button id="printGroceryBtn" class="btn btn-secondary" type="button">🖨️ Print</button>
+          <button id="uncheckAllBtn" class="btn btn-ghost" type="button">Uncheck All</button>
+        </div>
+      </div>
+
+      <div id="groceryEmpty" class="empty-state">
+        <div class="empty-icon">🛒</div>
+        <h3>Your grocery list is empty</h3>
+        <p>Generate a weekly meal plan first and your ingredients will appear here, organized by aisle.</p>
+      </div>
+
+      <div id="groceryCategories" class="grocery-grid hidden"></div>
+    </section>
+
+    <!-- Preferences & Dislikes Tab -->
+    <section id="tab-preferences" class="tab-panel">
+      <div class="prefs-layout">
+        <form id="preferencesForm" class="card">
+          <h2>Gemini API &amp; Meal Preferences</h2>
+
+          <div class="form-group">
+            <label for="apiKeyInput">Free Gemini API Key</label>
+            <div class="input-row">
+              <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+              <button id="toggleApiKeyBtn" class="btn btn-secondary" type="button">Show</button>
+            </div>
+            <small class="help-text">
+              Stored locally in your browser only. Get a free key from
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
+            </small>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="modelSelect">Gemini Model</label>
+              <select id="modelSelect">
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Recommended, Free Tier)</option>
+                <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="servingsInput">Servings per Meal</label>
+              <input type="number" id="servingsInput" min="1" max="12" value="4" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="maxTimeSelect">Max Prep &amp; Cook Time</label>
+              <select id="maxTimeSelect">
+                <option value="20">20 minutes or less</option>
+                <option value="30" selected>30 minutes or less</option>
+                <option value="45">45 minutes or less</option>
+                <option value="60">60 minutes or less</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="dietSelect">Dietary Style</label>
+              <select id="dietSelect">
+                <option value="None (Classic Midwest)">None (Classic Midwest)</option>
+                <option value="Kid-Friendly">Kid-Friendly</option>
+                <option value="High-Protein">High-Protein</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Gluten-Free">Gluten-Free</option>
+                <option value="Dairy-Free">Dairy-Free</option>
+                <option value="Low-Carb">Low-Carb</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="dislikedIngredientsInput">Disliked Ingredients (comma-separated)</label>
+            <input type="text" id="dislikedIngredientsInput" placeholder="e.g., mushrooms, olives, cilantro" />
+          </div>
+
+          <div class="form-group">
+            <label for="extraNotesInput">Extra Preferences (optional)</label>
+            <textarea id="extraNotesInput" rows="2" placeholder="e.g., love slow cooker meals, prefer budget-friendly groceries, no spicy food"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">💾 Save Preferences</button>
+        </form>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Disliked Recipes</h2>
+            <button id="clearDislikesBtn" class="btn btn-ghost btn-sm" type="button">Clear All</button>
+          </div>
+          <p class="muted">Recipes you remove or dislike are saved here so Gemini won't suggest them again.</p>
+          <ul id="dislikedRecipesList" class="disliked-list"></ul>
+          <p id="noDislikesMsg" class="muted empty-inline">No disliked recipes yet.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Recipe Detail Modal -->
+  <div id="recipeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <span id="modalDayBadge" class="day-badge">Monday</span>
+          <h2 id="modalTitle">Recipe Title</h2>
+        </div>
+        <button id="closeModalBtn" class="btn btn-ghost" type="button" aria-label="Close">✕</button>
+      </div>
+      <p id="modalMeta" class="muted"></p>
+      <p id="modalDesc"></p>
+      <h3>Ingredients</h3>
+      <ul id="modalIngredients" class="modal-list"></ul>
+      <h3>Instructions</h3>
+      <ol id="modalInstructions" class="modal-list"></ol>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
