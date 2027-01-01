@@ -9,7 +9,7 @@ const STORAGE_KEYS = {
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const DEFAULT_PREFS = {
-  model: "gemini-2.5-flash",
+  model: "gemini-3.5-flash-lite",
   servings: 4,
   maxTime: "30",
   diet: "None (Classic Midwest)",
@@ -230,7 +230,7 @@ async function callGemini(prompt) {
     throw new Error("Please enter your free Gemini API key in Preferences first.");
   }
 
-  const model = state.prefs.model || "gemini-2.5-flash";
+  const model = state.prefs.model || "gemini-3.5-flash-lite";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
 
   const response = await fetch(url, {
